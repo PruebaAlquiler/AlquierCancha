@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reservas · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+</head>
+<body class="fx">
+    <div th:replace="~{fragments/navbar :: navbar('reservas')}"></div>
+
+    <main class="page">
+        <div class="page-head">
+            <h1>Reservas</h1>
+            <p>Armá una nueva reserva y consultá el historial más abajo.</p>
+        </div>
+
+        <div class="fx-toast" th:if="${mensaje}">
+            <span th:replace="~{fragments/icons :: info}"></span>
+            <span th:text="${mensaje}"></span>
+        </div>
+
+        <!-- ARMADO DE LA RESERVA -->
+        <div class="reserva-layout">
+
+            <div>
+                <!-- Paso 1: cliente -->
+                <section class="panel">
+                    <div class="step">
+                        <span class="step-n">1</span>
+                        <h2>Cliente</h2>
+                    </div>
+                    <p class="panel-sub">Buscá al cliente por su DNI.</p>
+
+                    <form class="search" style="margin-top:16px" th:action="@{/reserva/buscarCliente}" method="post">
+                        <input class="fx-input" style="flex:1; min-width:180px" type="text" name="dni" inputmode="numeric" placeholder="DNI del cliente" required>
+                        <button class="fx-btn fx-btn-navy" type="submit"><span th:replace="~{fragments/icons :: search}"></span>Buscar</button>
+                        <a class="fx-btn fx-btn-ghost" th:href="@{/cliente/formulario}"><span th:replace="~{fragments/icons :: plus}"></span>Nuevo cliente</a>
+                    </form>
+
+                    <div class="client-chip" th:if="${clienteReserva != null}">
+                        <div>
+                            <b th:text="${clienteReserva.nombre + ' ' + clienteReserva.apellido}"></b>
+                            <small th:text="'DNI ' + ${clienteReserva.dni}"></small>
+                        </div>
+                        <div class="saldo" th:classappend="${clienteReserva.saldo != null and total > clienteReserva.saldo} ? 'low'">
+                            <span>Saldo disponible</span>
+                            <strong th:text="${clienteReserva.saldo != null} ? '$ ' + ${#numbers.formatDecimal(clienteReserva.saldo, 1, 'POINT', 2, 'COMMA')} : '$ 0,00'"></strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Paso 2: cancha y horario -->
+                <section class="panel">
+                    <div class="step">
+                        <span class="step-n">2</span>
+                        <h2>Cancha y horario</h2>
+                    </div>
+                    <p class="panel-sub">Podés agregar varias canchas a la misma reserva.</p>
+
+                    <form th:action="@{/reserva/agregarDetalle}" method="post">
+                        <div class="grid" style="margin-top:16px">
+                            <div class="c-12">
+                                <label class="fx-label">Cancha</label>
+                                <select class="fx-select" name="idCancha" required>
+                                    <option value="">Seleccioná una cancha</option>
+                                    <option th:each="ca : ${listaCanchas}" th:value="${ca.id_cancha}"
+                                            th:text="${ca.nombre + ' · ' + ca.tipo.nombre + ' · ' + ca.superficie.nombre + ' · $ ' + #numbers.formatDecimal(ca.precio, 1, 'POINT', 2, 'COMMA') + ' / hora · hasta ' + ca.tipo.capacidad + ' personas'}"></option>
+                                </select>
+                            </div>
+                            <div class="c-4">
+                                <label class="fx-label">Fecha de uso</label>
+                                <input class="fx-input" type="date" name="fechaUso" required>
+                            </div>
+                            <div class="c-3">
+                                <label class="fx-label">Desde</label>
+                                <input class="fx-input" type="time" name="horaInicio" required>
+                            </div>
+                            <div class="c-3">
+                                <label class="fx-label">Hasta</label>
+                                <input class="fx-input" type="time" name="horaFin" required>
+                            </div>
+                            <div class="c-4">
+                                <label class="fx-label">Personas</label>
+                                <input class="fx-input" type="number" min="1" name="personas" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="fx-btn fx-btn-main" type="submit"><span th:replace="~{fragments/icons :: plus}"></span>Agregar a la reserva</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- Paso 3: resumen -->
+            <section class="panel summary">
+                <div class="step">
+                    <span class="step-n">3</span>
+                    <h2>Resumen</h2>
+                </div>
+
+                <div class="empty-cart" th:if="${#lists.isEmpty(detalles)}">
+                    <span th:replace="~{fragments/icons :: cart}"></span>
+                    <div>Todavía no agregaste canchas.</div>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(detalles)}">
+                    <div style="margin-top:12px">
+                        <div class="cart-item" th:each="d : ${detalles}">
+                            <div>
+                                <div class="cell-main" th:text="${d.cancha.nombre}"></div>
+                                <div class="cell-sub" th:text="${d.fecha + ' · ' + d.horaInicio + ' a ' + d.horaFin}"></div>
+                                <div class="cell-sub" th:text="${d.cantidadPersonas + ' persona(s)'}"></div>
+                            </div>
+                            <div class="cart-price">
+                                <div th:text="'$ ' + ${#numbers.formatDecimal(d.precio, 1, 'POINT', 2, 'COMMA')}"></div>
+                                <form th:action="@{/reserva/quitarDetalle}" method="post">
+                                    <input type="hidden" name="idCancha" th:value="${d.cancha.id_cancha}">
+                                    <input type="hidden" name="fecha" th:value="${d.fecha}">
+                                    <input type="hidden" name="horaInicio" th:value="${d.horaInicio}">
+                                    <input type="hidden" name="horaFin" th:value="${d.horaFin}">
+                                    <button class="fx-btn fx-btn-danger fx-btn-sm" type="submit"><span th:replace="~{fragments/icons :: x}"></span>Quitar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="total-box">
+                        <span>Total a pagar</span>
+                        <strong th:text="'$ ' + ${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}"></strong>
+                    </div>
+
+                    <div class="warn-box" th:if="${clienteReserva != null and clienteReserva.saldo != null and total > clienteReserva.saldo}">
+                        El saldo del cliente no alcanza para cubrir el total.
+                    </div>
+
+                    <div class="btn-stack">
+                        <form th:action="@{/reserva/finalizar}" method="post">
+                            <button class="fx-btn fx-btn-main fx-btn-block" type="submit"><span th:replace="~{fragments/icons :: check}"></span>Confirmar reserva</button>
+                        </form>
+                        <a class="fx-btn fx-btn-ghost fx-btn-block" th:href="@{/reserva/cancelar}">Descartar reserva</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- LISTA DE RESERVAS -->
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Historial de reservas</h2>
+                    <p class="panel-sub"><span th:text="${#lists.size(listaReservas)}">0</span> registro(s)</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="fx-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Atendió</th>
+                            <th class="right">Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${listaReservas}">
+                            <td class="cell-main" th:text="'#' + ${r.id_reserva}"></td>
+                            <td class="nowrap" th:text="${r.fechareserva}"></td>
+                            <td>
+                                <div class="cell-main" th:text="${r.cliente.nombre + ' ' + r.cliente.apellido}"></div>
+                                <div class="cell-sub" th:text="'DNI ' + ${r.cliente.dni}"></div>
+                            </td>
+                            <td th:text="${r.empleado.nombre + ' ' + r.empleado.apellido}"></td>
+                            <td class="right nowrap cell-main" th:text="'$ ' + ${#numbers.formatDecimal(r.total, 1, 'POINT', 2, 'COMMA')}"></td>
+                            <td>
+                                <span class="fx-badge" th:classappend="${r.estado.nombre == 'Confirmada'} ? 'ok' : 'off'" th:text="${r.estado.nombre}"></span>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="fx-btn fx-btn-info fx-btn-sm" th:href="@{/reserva/factura(id=${r.id_reserva})}">
+                                        <span th:replace="~{fragments/icons :: file}"></span>Ver factura
+                                    </a>
+                                    <form th:action="@{/reserva/cambiarEstado}" method="post">
+                                        <input type="hidden" name="id" th:value="${r.id_reserva}">
+                                        <button class="fx-btn fx-btn-warn fx-btn-sm" type="submit">
+                                            <span th:replace="~{fragments/icons :: refresh}"></span>Cambiar estado
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/reserva/eliminar}" method="post"
+                                          onsubmit="return confirm('¿Eliminar la reserva y sus detalles?');">
+                                        <input type="hidden" name="id" th:value="${r.id_reserva}">
+                                        <button class="fx-btn fx-btn-danger fx-btn-sm" type="submit">
+                                            <span th:replace="~{fragments/icons :: trash}"></span>Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${#lists.isEmpty(listaReservas)}">Todavía no hay reservas registradas.</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

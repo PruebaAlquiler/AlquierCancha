@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio · Club Deportivo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+
+    <style>
+        body.dashboard-bg {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #edf2f7 100%);
+        }
+
+        .hero-banner {
+            background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #065f46 100%);
+            border-radius: 1rem;
+        }
+
+        .stat-card {
+            border: 0;
+            border-radius: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.08) !important;
+        }
+
+        .icon-box {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-box svg {
+            width: 1.4rem;
+            height: 1.4rem;
+        }
+
+        .action-tile {
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 1rem;
+            transition: all 0.22s ease;
+            background-color: #ffffff;
+        }
+
+        .action-tile:hover {
+            transform: translateY(-5px);
+            border-color: #198754;
+            box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.1) !important;
+        }
+
+        .action-tile .tile-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .action-tile:hover .tile-arrow {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="dashboard-bg d-flex flex-column">
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar('inicio')}"></div>
+
+    <main class="container py-4 py-lg-5 flex-grow-1">
+
+        <!-- Cabecera / Banner de Bienvenida -->
+        <div class="hero-banner text-white p-4 p-md-5 mb-4 shadow-sm d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <span class="badge bg-opacity-25 text-success-emphasis border border-success  mb-2 px-3 py-2 rounded-pill text-dark">
+                    Sistema de Gestión · Club Deportivo
+                </span>
+                <h1 class="h2 fw-bold mb-1"
+                    th:text="${session.empleadologueado != null} ? 'Hola, ' + ${session.empleadologueado.nombre} : 'Panel de control'">
+                    Panel de control
+                </h1>
+                <p class="text-white-50 mb-0">
+                    Resumen general del club, métricas operativas y accesos rápidos.
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/reserva/formulario}" class="btn btn-success fw-semibold px-4 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2">
+                    <span th:replace="~{fragments/icons :: calendar}"></span>
+                    <span>Nueva Reserva</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Notificación / Mensaje Flash -->
+        <div th:if="${mensaje}" class="alert alert-info alert-dismissible fade show border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 mb-4" role="alert">
+            <span class="text-info-emphasis d-flex" th:replace="~{fragments/icons :: info}"></span>
+            <div class="fw-medium" th:text="${mensaje}">Mensaje del sistema</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+
+        <!-- Métricas / Estadísticas -->
+        <section class="mb-5" aria-label="Estadísticas generales">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 g-lg-4">
+
+                <div class="col">
+                    <div class="card stat-card shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center gap-3">
+                            <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                                <span th:replace="~{fragments/icons :: users}"></span>
+                            </div>
+                            <div>
+                                <div class="fs-3 fw-bold text-dark lh-1 mb-1" th:text="${totalClientes}">0</div>
+                                <div class="text-secondary small fw-medium">Clientes registrados</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card stat-card shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center gap-3">
+                            <div class="icon-box bg-success bg-opacity-10 text-success">
+                                <span th:replace="~{fragments/icons :: pitch}"></span>
+                            </div>
+                            <div>
+                                <div class="fs-3 fw-bold text-dark lh-1 mb-1" th:text="${totalCanchas}">0</div>
+                                <div class="text-secondary small fw-medium">Canchas habilitadas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card stat-card shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center gap-3">
+                            <div class="icon-box bg-info bg-opacity-10 text-info">
+                                <span th:replace="~{fragments/icons :: badge}"></span>
+                            </div>
+                            <div>
+                                <div class="fs-3 fw-bold text-dark lh-1 mb-1" th:text="${totalEmpleados}">0</div>
+                                <div class="text-secondary small fw-medium">Empleados habilitados</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card stat-card shadow-sm h-100">
+                        <div class="card-body p-4 d-flex align-items-center gap-3">
+                            <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                                <span th:replace="~{fragments/icons :: calendar}"></span>
+                            </div>
+                            <div>
+                                <div class="fs-3 fw-bold text-dark lh-1 mb-1" th:text="${totalReservas}">0</div>
+                                <div class="text-secondary small fw-medium">Reservas totales</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Accesos Rápidos -->
+        <section aria-label="Módulos del sistema">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 fw-bold text-dark mb-0">Accesos rápidos</h2>
+                <span class="text-muted small">Seleccioná un módulo para gestionar</span>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+
+                <!-- Reservas -->
+                <div class="col">
+                    <a th:href="@{/reserva/formulario}" class="card action-tile text-decoration-none text-dark shadow-sm h-100 p-4 d-flex flex-column">
+                        <div class="icon-box bg-warning bg-opacity-10 text-warning mb-3">
+                            <span th:replace="~{fragments/icons :: calendar}"></span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Reservas</h3>
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            Armá una reserva nueva y consultá las ya realizadas.
+                        </p>
+                        <div class="text-warning-emphasis fw-semibold small d-inline-flex align-items-center gap-1 mt-auto">
+                            <span>Ir a reservas</span>
+                            <span class="tile-arrow d-inline-flex" th:replace="~{fragments/icons :: arrowright}"></span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Clientes -->
+                <div class="col">
+                    <a th:href="@{/cliente/formulario}" class="card action-tile text-decoration-none text-dark shadow-sm h-100 p-4 d-flex flex-column">
+                        <div class="icon-box bg-primary bg-opacity-10 text-primary mb-3">
+                            <span th:replace="~{fragments/icons :: users}"></span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Clientes</h3>
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            Alta, modificación y listado de clientes.
+                        </p>
+                        <div class="text-primary fw-semibold small d-inline-flex align-items-center gap-1 mt-auto">
+                            <span>Ir a clientes</span>
+                            <span class="tile-arrow d-inline-flex" th:replace="~{fragments/icons :: arrowright}"></span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Canchas -->
+                <div class="col">
+                    <a th:href="@{/cancha/formulario}" class="card action-tile text-decoration-none text-dark shadow-sm h-100 p-4 d-flex flex-column">
+                        <div class="icon-box bg-success bg-opacity-10 text-success mb-3">
+                            <span th:replace="~{fragments/icons :: pitch}"></span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Canchas</h3>
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            Tipos, superficies, precios y disponibilidad.
+                        </p>
+                        <div class="text-success fw-semibold small d-inline-flex align-items-center gap-1 mt-auto">
+                            <span>Ir a canchas</span>
+                            <span class="tile-arrow d-inline-flex" th:replace="~{fragments/icons :: arrowright}"></span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Empleados -->
+                <div class="col">
+                    <a th:href="@{/empleado/formulario}" class="card action-tile text-decoration-none text-dark shadow-sm h-100 p-4 d-flex flex-column">
+                        <div class="icon-box bg-info bg-opacity-10 text-info mb-3">
+                            <span th:replace="~{fragments/icons :: badge}"></span>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Empleados</h3>
+                        <p class="text-secondary small flex-grow-1 mb-3">
+                            Personal, roles y accesos al sistema.
+                        </p>
+                        <div class="text-info-emphasis fw-semibold small d-inline-flex align-items-center gap-1 mt-auto">
+                            <span>Ir a empleados</span>
+                            <span class="tile-arrow d-inline-flex" th:replace="~{fragments/icons :: arrowright}"></span>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle (necesario para cerrar alertas y menús desplegables del navbar) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

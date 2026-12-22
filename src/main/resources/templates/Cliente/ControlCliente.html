@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+</head>
+<body class="fx">
+    <div th:replace="~{fragments/navbar :: navbar('clientes')}"></div>
+
+    <main class="page">
+        <div class="page-head">
+            <h1>Clientes</h1>
+            <p>Registrá, modificá y consultá a los clientes del club.</p>
+        </div>
+
+        <div class="fx-toast" th:if="${mensaje}">
+            <span th:replace="~{fragments/icons :: info}"></span>
+            <span th:text="${mensaje}"></span>
+        </div>
+
+        <!-- FORMULARIO: sirve para dar de alta y para modificar -->
+        <section class="panel" th:with="editando=${cliente.id_cliente != 0}">
+            <div class="panel-head">
+                <div>
+                    <h2 th:text="${editando} ? 'Modificar cliente' : 'Registrar cliente'">Registrar cliente</h2>
+                    <p class="panel-sub" th:text="${editando} ? 'Estás editando a ' + ${cliente.nombre} + ' ' + ${cliente.apellido} + '. Guardá para aplicar los cambios.' : 'Completá los datos para dar de alta un nuevo cliente.'"></p>
+                </div>
+                <span class="fx-badge" th:classappend="${editando} ? 'info' : 'ok'" th:text="${editando} ? 'Editando' : 'Nuevo'">Nuevo</span>
+            </div>
+
+            <form th:action="${editando} ? @{/cliente/modificar} : @{/cliente/crear}" method="post" th:object="${cliente}">
+                <input type="hidden" th:field="*{id_cliente}">
+
+                <div class="section-label">Datos personales</div>
+                <div class="grid">
+                    <div class="c-6">
+                        <label class="fx-label">Nombre</label>
+                        <input class="fx-input" th:field="*{nombre}" placeholder="Nombre" required>
+                    </div>
+                    <div class="c-6">
+                        <label class="fx-label">Apellido</label>
+                        <input class="fx-input" th:field="*{apellido}" placeholder="Apellido" required>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">DNI</label>
+                        <input class="fx-input" th:field="*{dni}" inputmode="numeric" placeholder="Sin puntos" required>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Fecha de nacimiento</label>
+                        <input class="fx-input" type="date" th:field="*{fecha_Nacimiento}" required>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Profesión</label>
+                        <input class="fx-input" th:field="*{profecion}" placeholder="Opcional">
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Saldo ($)</label>
+                        <input class="fx-input" type="number" step="0.01" min="0" th:field="*{saldo}">
+                    </div>
+                </div>
+
+                <div class="section-label">Contacto</div>
+                <div class="grid">
+                    <div class="c-6">
+                        <label class="fx-label">Teléfono</label>
+                        <input class="fx-input" th:field="*{contacto.telefono}" placeholder="Ej: 3875123456">
+                    </div>
+                    <div class="c-6">
+                        <label class="fx-label">Correo electrónico</label>
+                        <input class="fx-input" type="email" th:field="*{contacto.correo}" placeholder="nombre@correo.com">
+                    </div>
+                </div>
+
+                <div class="section-label">Dirección</div>
+                <div class="grid">
+                    <div class="c-5">
+                        <label class="fx-label">Calle</label>
+                        <input class="fx-input" th:field="*{direccion.calle}">
+                    </div>
+                    <div class="c-3">
+                        <label class="fx-label">Número</label>
+                        <input class="fx-input" th:field="*{direccion.numero_Calle}">
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Barrio</label>
+                        <input class="fx-input" th:field="*{direccion.barrio}">
+                    </div>
+                    <div class="c-6">
+                        <label class="fx-label">Ciudad</label>
+                        <input class="fx-input" th:field="*{direccion.ciudad}">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="fx-btn fx-btn-main" type="submit">
+                        <span th:replace="~{fragments/icons :: check}"></span>
+                        <span th:text="${editando} ? 'Guardar cambios' : 'Registrar cliente'">Registrar cliente</span>
+                    </button>
+                    <a class="fx-btn fx-btn-ghost" th:if="${editando}" th:href="@{/cliente/formulario}">Cancelar edición</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- LISTA -->
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Listado de clientes</h2>
+                    <p class="panel-sub">
+                        <span th:text="${#lists.size(listaClientes)}">0</span> registro(s)
+                        <span th:if="${busqueda != null}"> · filtrado por DNI «<b th:text="${busqueda}"></b>»</span>
+                    </p>
+                </div>
+                <form class="search" th:action="@{/cliente/buscar}" method="post">
+                    <input class="fx-input" type="text" name="dni" placeholder="Buscar por DNI" required>
+                    <button class="fx-btn fx-btn-ghost" type="submit"><span th:replace="~{fragments/icons :: search}"></span>Buscar</button>
+                    <a class="fx-btn fx-btn-ghost" th:if="${busqueda != null}" th:href="@{/cliente/formulario}">Ver todos</a>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="fx-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>DNI</th>
+                            <th>Nacimiento</th>
+                            <th>Contacto</th>
+                            <th>Dirección</th>
+                            <th class="right">Saldo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${listaClientes}">
+                            <td>
+                                <div class="cell-main" th:text="${c.nombre + ' ' + c.apellido}"></div>
+                                <div class="cell-sub" th:text="${c.profecion}"></div>
+                            </td>
+                            <td th:text="${c.dni}"></td>
+                            <td class="nowrap" th:text="${c.fecha_Nacimiento}"></td>
+                            <td>
+                                <div th:text="${c.contacto != null} ? ${c.contacto.telefono} : '—'"></div>
+                                <div class="cell-sub" th:if="${c.contacto != null}" th:text="${c.contacto.correo}"></div>
+                            </td>
+                            <td>
+                                <span th:if="${c.direccion != null}" th:text="${c.direccion.calle + ' ' + c.direccion.numero_Calle}"></span>
+                                <div class="cell-sub" th:if="${c.direccion != null}" th:text="${c.direccion.barrio + ' · ' + c.direccion.ciudad}"></div>
+                            </td>
+                            <td class="right nowrap cell-main" th:text="${c.saldo != null} ? '$ ' + ${#numbers.formatDecimal(c.saldo, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="fx-btn fx-btn-info fx-btn-sm" th:href="@{/cliente/editar(id=${c.id_cliente})}">
+                                        <span th:replace="~{fragments/icons :: edit}"></span>Editar
+                                    </a>
+                                    <form th:action="@{/cliente/eliminar}" method="post"
+                                          onsubmit="return confirm('Se eliminará el cliente y TODAS sus reservas. ¿Continuar?');">
+                                        <input type="hidden" name="id" th:value="${c.id_cliente}">
+                                        <button class="fx-btn fx-btn-danger fx-btn-sm" type="submit">
+                                            <span th:replace="~{fragments/icons :: trash}"></span>Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${#lists.isEmpty(listaClientes)}">No hay clientes para mostrar.</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

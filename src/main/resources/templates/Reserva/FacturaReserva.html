@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Factura · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+</head>
+<body class="fx">
+    <div th:replace="~{fragments/navbar :: navbar('reservas')}"></div>
+
+    <main class="page">
+        <article class="invoice">
+            <header class="invoice-head">
+                <div>
+                    <h1>Club Deportivo</h1>
+                    <p>Comprobante de reserva · Tel: (3877) 44174924</p>
+                    <p style="margin-top:12px">
+                        <span class="fx-badge" th:classappend="${reserva.estado.nombre == 'Confirmada'} ? 'ok' : 'off'" th:text="${reserva.estado.nombre}"></span>
+                    </p>
+                </div>
+                <div class="invoice-meta">
+                    <span>Reserva N°</span>
+                    <strong th:text="'#' + ${reserva.id_reserva}"></strong>
+                    <span>Fecha de emisión</span>
+                    <strong style="font-size:16px; margin-bottom:0" th:text="${reserva.fechareserva}"></strong>
+                </div>
+            </header>
+
+            <div class="invoice-body">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>Cliente</h4>
+                        <div class="cell-main" th:text="${reserva.cliente.nombre + ' ' + reserva.cliente.apellido}"></div>
+                        <div class="cell-sub" th:text="'DNI ' + ${reserva.cliente.dni}"></div>
+                        <div class="cell-sub" th:if="${reserva.cliente.contacto != null}"
+                             th:text="${reserva.cliente.contacto.telefono + ' · ' + reserva.cliente.contacto.correo}"></div>
+                        <div class="cell-sub" th:if="${reserva.cliente.direccion != null}"
+                             th:text="${reserva.cliente.direccion.calle + ' ' + reserva.cliente.direccion.numero_Calle + ', ' + reserva.cliente.direccion.barrio + ', ' + reserva.cliente.direccion.ciudad}"></div>
+                    </div>
+                    <div class="info-card">
+                        <h4>Atendido por</h4>
+                        <div class="cell-main" th:text="${reserva.empleado.nombre + ' ' + reserva.empleado.apellido}"></div>
+                        <div class="cell-sub" th:text="'DNI ' + ${reserva.empleado.dni}"></div>
+                        <div class="cell-sub" th:if="${reserva.empleado.contacto != null}"
+                             th:text="${reserva.empleado.contacto.telefono + ' · ' + reserva.empleado.contacto.correo}"></div>
+                    </div>
+                </div>
+
+                <div class="section-label">Detalle de la reserva</div>
+                <div class="table-wrap" style="margin-top:0">
+                    <table class="fx-table" style="min-width:640px">
+                        <thead>
+                            <tr>
+                                <th>Cancha</th>
+                                <th>Fecha</th>
+                                <th>Horario</th>
+                                <th>Horas</th>
+                                <th class="right">Precio / hora</th>
+                                <th class="right">Importe</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="d : ${detalles}"
+                                th:with="horas=${d.cancha.precio > 0 ? (d.precio / d.cancha.precio).intValue() : 1}">
+                                <td>
+                                    <div class="cell-main" th:text="${d.cancha.nombre}"></div>
+                                    <div class="cell-sub" th:text="${d.cancha.tipo.nombre + ' · ' + d.cancha.superficie.nombre}"></div>
+                                </td>
+                                <td class="nowrap" th:text="${d.fecha}"></td>
+                                <td class="nowrap" th:text="${d.horaInicio + ' - ' + d.horaFin}"></td>
+                                <td th:text="${horas > 0 ? horas : 1}"></td>
+                                <td class="right nowrap" th:text="'$ ' + ${#numbers.formatDecimal(d.cancha.precio, 1, 'POINT', 2, 'COMMA')}"></td>
+                                <td class="right nowrap cell-main" th:text="'$ ' + ${#numbers.formatDecimal(d.precio, 1, 'POINT', 2, 'COMMA')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total</span>
+                    <strong th:text="'$ ' + ${#numbers.formatDecimal(reserva.total, 1, 'POINT', 2, 'COMMA')}"></strong>
+                </div>
+
+                <p class="invoice-foot">Gracias por su reserva. Conservá este comprobante.</p>
+
+                <div class="invoice-actions no-print">
+                    <a class="fx-btn fx-btn-ghost" th:href="@{/reserva/formulario}"><span th:replace="~{fragments/icons :: arrowleft}"></span>Volver</a>
+                    <button class="fx-btn fx-btn-navy" type="button" onclick="window.print()"><span th:replace="~{fragments/icons :: printer}"></span>Imprimir</button>
+                </div>
+            </div>
+        </article>
+    </main>
+</body>
+</html>

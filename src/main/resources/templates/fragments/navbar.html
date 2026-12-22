@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Barra de navegación</title></head>
+<body>
+<!-- Barra superior compartida. Uso: <div th:replace="~{fragments/navbar :: navbar('clientes')}"></div> -->
+<header th:fragment="navbar(activo)" class="topbar">
+    <div class="topbar-in">
+        <a class="brand" th:href="@{/menu}">
+            <span class="brand-mark"><span th:replace="~{fragments/icons :: pitch}"></span></span>
+            <span class="brand-name">Club Deportivo<small>Reserva de canchas</small></span>
+        </a>
+
+        <nav class="nav">
+            <a th:href="@{/menu}" th:classappend="${activo == 'inicio'} ? 'active'"><span th:replace="~{fragments/icons :: home}"></span>Inicio</a>
+            <a th:href="@{/cliente/formulario}" th:classappend="${activo == 'clientes'} ? 'active'"><span th:replace="~{fragments/icons :: users}"></span>Clientes</a>
+            <a th:href="@{/cancha/formulario}" th:classappend="${activo == 'canchas'} ? 'active'"><span th:replace="~{fragments/icons :: pitch}"></span>Canchas</a>
+            <a th:href="@{/empleado/formulario}" th:classappend="${activo == 'empleados'} ? 'active'"><span th:replace="~{fragments/icons :: badge}"></span>Empleados</a>
+            <a th:href="@{/reserva/formulario}" th:classappend="${activo == 'reservas'} ? 'active'"><span th:replace="~{fragments/icons :: calendar}"></span>Reservas</a>
+        </nav>
+
+        <div class="user-chip">
+            <span class="avatar"><span th:replace="~{fragments/icons :: user}"></span></span>
+            <span th:if="${session.empleadologueado != null}">
+                <span th:text="${session.empleadologueado.nombre + ' ' + session.empleadologueado.apellido}">Empleado</span>
+                <small th:text="${session.empleadologueado.login.rol.nombre}">Rol</small>
+            </span>
+        </div>
+        <a class="btn-exit" th:href="@{/login}"><span th:replace="~{fragments/icons :: logout}"></span>Salir</a>
+    </div>
+</header>
+</body>
+</html>

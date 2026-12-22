@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Canchas · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+</head>
+<body class="fx">
+    <div th:replace="~{fragments/navbar :: navbar('canchas')}"></div>
+
+    <main class="page">
+        <div class="page-head">
+            <h1>Canchas</h1>
+            <p>Administrá las canchas, sus precios y su disponibilidad.</p>
+        </div>
+
+        <div class="fx-toast" th:if="${mensaje}">
+            <span th:replace="~{fragments/icons :: info}"></span>
+            <span th:text="${mensaje}"></span>
+        </div>
+
+        <!-- FORMULARIO: sirve para dar de alta y para modificar -->
+        <section class="panel" th:with="editando=${cancha.id_cancha != 0}">
+            <div class="panel-head">
+                <div>
+                    <h2 th:text="${editando} ? 'Modificar cancha' : 'Registrar cancha'">Registrar cancha</h2>
+                    <p class="panel-sub" th:text="${editando} ? 'Estás editando «' + ${cancha.nombre} + '». Guardá para aplicar los cambios.' : 'Si el tipo o la superficie no existen, se crean automáticamente.'"></p>
+                </div>
+                <span class="fx-badge" th:classappend="${editando} ? 'info' : 'ok'" th:text="${editando} ? 'Editando' : 'Nueva'">Nueva</span>
+            </div>
+
+            <form th:action="${editando} ? @{/cancha/modificar} : @{/cancha/crear}" method="post" th:object="${cancha}">
+                <input type="hidden" th:field="*{id_cancha}">
+
+                <div class="section-label">Datos de la cancha</div>
+                <div class="grid">
+                    <div class="c-6">
+                        <label class="fx-label">Nombre</label>
+                        <input class="fx-input" th:field="*{nombre}" placeholder="Ej: Cancha 1" required>
+                    </div>
+                    <div class="c-6">
+                        <label class="fx-label">Precio por hora ($)</label>
+                        <input class="fx-input" type="number" step="0.01" min="0" th:field="*{precio}" required>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Tipo de cancha</label>
+                        <input class="fx-input" th:field="*{tipo.nombre}" placeholder="Ej: Fútbol 5" required>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Capacidad (personas)</label>
+                        <input class="fx-input" type="number" min="1" th:field="*{tipo.capacidad}" required>
+                        <p class="fx-hint">Si el tipo ya existe, se mantiene su capacidad.</p>
+                    </div>
+                    <div class="c-4">
+                        <label class="fx-label">Superficie</label>
+                        <input class="fx-input" th:field="*{superficie.nombre}" placeholder="Ej: Césped sintético" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="fx-btn fx-btn-main" type="submit">
+                        <span th:replace="~{fragments/icons :: check}"></span>
+                        <span th:text="${editando} ? 'Guardar cambios' : 'Registrar cancha'">Registrar cancha</span>
+                    </button>
+                    <a class="fx-btn fx-btn-ghost" th:if="${editando}" th:href="@{/cancha/formulario}">Cancelar edición</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- LISTA -->
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Listado de canchas</h2>
+                    <p class="panel-sub"><span th:text="${#lists.size(listaCanchas)}">0</span> registro(s)</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="fx-table">
+                    <thead>
+                        <tr>
+                            <th>Cancha</th>
+                            <th>Tipo</th>
+                            <th>Superficie</th>
+                            <th>Capacidad</th>
+                            <th class="right">Precio / hora</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${listaCanchas}">
+                            <td class="cell-main" th:text="${c.nombre}"></td>
+                            <td th:text="${c.tipo.nombre}"></td>
+                            <td th:text="${c.superficie.nombre}"></td>
+                            <td th:text="${c.tipo.capacidad} + ' personas'"></td>
+                            <td class="right nowrap cell-main" th:text="${c.precio != null} ? '$ ' + ${#numbers.formatDecimal(c.precio, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                            <td>
+                                <span class="fx-badge" th:classappend="${c.estado.nombre == 'Habilitado'} ? 'ok' : 'off'" th:text="${c.estado.nombre}"></span>
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="fx-btn fx-btn-info fx-btn-sm" th:href="@{/cancha/editar(id=${c.id_cancha})}">
+                                        <span th:replace="~{fragments/icons :: edit}"></span>Editar
+                                    </a>
+                                    <form th:action="@{/cancha/cambiarEstado}" method="post">
+                                        <input type="hidden" name="id" th:value="${c.id_cancha}">
+                                        <button class="fx-btn fx-btn-warn fx-btn-sm" type="submit">
+                                            <span th:replace="~{fragments/icons :: refresh}"></span>Cambiar estado
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/cancha/eliminar}" method="post"
+                                          onsubmit="return confirm('¿Eliminar la cancha? Si ya tiene reservas, solo se inhabilitará.');">
+                                        <input type="hidden" name="id" th:value="${c.id_cancha}">
+                                        <button class="fx-btn fx-btn-danger fx-btn-sm" type="submit">
+                                            <span th:replace="~{fragments/icons :: trash}"></span>Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${#lists.isEmpty(listaCanchas)}">Todavía no hay canchas registradas.</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

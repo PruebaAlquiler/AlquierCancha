@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/style/app.css}">
+</head>
+<body class="fx">
+    <main class="login-wrap">
+        <section class="login-card">
+            <div class="login-brand">
+                <div class="brand-mark"><span th:replace="~{fragments/icons :: pitch}"></span></div>
+                <h1>Club Deportivo</h1>
+                <p>Ingresá para gestionar las reservas</p>
+            </div>
+
+            <div class="login-error" th:if="${error}" th:text="${error}"></div>
+
+            <form th:action="@{/login/ingresar}" method="post">
+                <div class="field">
+                    <label class="fx-label" for="usuario">Usuario</label>
+                    <input class="fx-input" type="text" id="usuario" name="usuario" placeholder="Tu usuario" autocomplete="username" required autofocus>
+                </div>
+                <div class="field">
+                    <label class="fx-label" for="contrasenia">Contraseña</label>
+                    <input class="fx-input" type="password" id="contrasenia" name="contrasenia" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+                <button class="fx-btn fx-btn-main fx-btn-block" type="submit">
+                    <span th:replace="~{fragments/icons :: lock}"></span>Iniciar sesión
+                </button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
