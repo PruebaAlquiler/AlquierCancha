@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Canchas · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
     <link rel="stylesheet" th:href="@{/style/app.css}">
 </head>
-<body class="fx">
+<body class="fx" th:with="esRecepcionista=${session.empleadologueado?.login?.rol?.nombre == 'RECEPCIONISTA'}">
     <div th:replace="~{fragments/navbar :: navbar('canchas')}"></div>
 
     <main class="page">
@@ -20,8 +22,9 @@
             <span th:text="${mensaje}"></span>
         </div>
 
-        <!-- FORMULARIO: sirve para dar de alta y para modificar -->
-        <section class="panel" th:with="editando=${cancha.id_cancha != 0}">
+        <section class="panel"
+                 th:if="${!esRecepcionista}"
+                 th:with="editando=${cancha.id_cancha != 0}">
             <div class="panel-head">
                 <div>
                     <h2 th:text="${editando} ? 'Modificar cancha' : 'Registrar cancha'">Registrar cancha</h2>
@@ -68,7 +71,6 @@
             </form>
         </section>
 
-        <!-- LISTA -->
         <section class="panel">
             <div class="panel-head">
                 <div>
@@ -87,7 +89,7 @@
                             <th>Capacidad</th>
                             <th class="right">Precio / hora</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th th:if="${!esRecepcionista}">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -100,7 +102,7 @@
                             <td>
                                 <span class="fx-badge" th:classappend="${c.estado.nombre == 'Habilitado'} ? 'ok' : 'off'" th:text="${c.estado.nombre}"></span>
                             </td>
-                            <td>
+                            <td th:if="${!esRecepcionista}">
                                 <div class="row-actions">
                                     <a class="fx-btn fx-btn-info fx-btn-sm" th:href="@{/cancha/editar(id=${c.id_cancha})}">
                                         <span th:replace="~{fragments/icons :: edit}"></span>Editar
@@ -127,5 +129,7 @@
             </div>
         </section>
     </main>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
