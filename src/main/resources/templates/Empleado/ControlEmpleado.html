@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Empleados · Club Deportivo</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
     <link rel="stylesheet" th:href="@{/style/app.css}">
 </head>
-<body class="fx">
+<body class="fx" th:with="esRecepcionista=${session.empleadologueado?.login?.rol?.nombre == 'RECEPCIONISTA'}">
     <div th:replace="~{fragments/navbar :: navbar('empleados')}"></div>
 
     <main class="page">
@@ -20,8 +22,9 @@
             <span th:text="${mensaje}"></span>
         </div>
 
-        <!-- FORMULARIO: sirve para dar de alta y para modificar -->
-        <section class="panel" th:with="editando=${empleado.id_empleado != 0}">
+        <section class="panel"
+                 th:if="${!esRecepcionista}"
+                 th:with="editando=${empleado.id_empleado != 0}">
             <div class="panel-head">
                 <div>
                     <h2 th:text="${editando} ? 'Modificar empleado' : 'Registrar empleado'">Registrar empleado</h2>
@@ -117,7 +120,6 @@
             </form>
         </section>
 
-        <!-- LISTA -->
         <section class="panel">
             <div class="panel-head">
                 <div>
@@ -144,7 +146,7 @@
                             <th>Contacto</th>
                             <th>Dirección</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th th:if="${!esRecepcionista}">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -169,9 +171,9 @@
                             <td>
                                 <span class="fx-badge" th:classappend="${e.estado.nombre == 'Habilitado'} ? 'ok' : 'off'" th:text="${e.estado.nombre}"></span>
                             </td>
-                            <td>
+                            <td th:if="${!esRecepcionista}">
                                 <div class="row-actions">
-                                    <a class="fx-btn fx-btn-info fx-btn-sm" th:href="@{/empleado/editar(id=${e.id_empleado})}">
+                                    <a class="fx-btn fx-btn-info fx-btn-sm" th:if="${e.id_empleado != session.empleadologueado?.id_empleado}" th:href="@{/empleado/editar(id=${e.id_empleado})}">
                                         <span th:replace="~{fragments/icons :: edit}"></span>Editar
                                     </a>
                                     <form th:if="${e.id_empleado != session.empleadologueado?.id_empleado}"
@@ -198,5 +200,7 @@
             </div>
         </section>
     </main>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
